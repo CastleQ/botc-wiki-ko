@@ -226,7 +226,7 @@ audio { width: 90%; margin: 0.5em 0 10px; }
             html += "<p class=\"flavour\">\"" + esc(self.flavor) + "\"</p>";
         }
         if (edition) {
-            html += "<span class=\"details-label\">" + (homebrew ? "수록 스크립트 (홈브류)" : "수록 에디션") + "</span>";
+            html += "<span class=\"details-label\">" + (homebrew ? "수록 밀주업자(홈브류) 스크립트" : "수록 에디션") + "</span>";
             html += "<img class=\"edition-logo\" src=\"" + esc(edition.logo) + "\" alt=\"" + esc(edition.alt) + "\">";
         }
         if (guide.podcast) {
@@ -262,7 +262,7 @@ audio { width: 90%; margin: 0.5em 0 10px; }
         html += "</div></div>";
 
         html += homebrew
-            ? "<div class=\"credit\">이 페이지는 " + esc(edition.author) + "가 만든 홈브류 스크립트 「" + esc(edition.name) +
+            ? "<div class=\"credit\">이 페이지는 " + esc(edition.author) + "가 만든 밀주업자(홈브류) 스크립트 「" + esc(edition.name) +
                 "」의 캐릭터 문서입니다.</div>"
             : "<div class=\"credit\">이 페이지는 Blood on the Clocktower 공식 위키 문서(판 " + esc(guide.source.oldid) +
                 ", " + esc(guide.source.lastEdited) + " 수정)를 제작사 TPI의 Community Created Content 정책에 의거하여 한국어로 번역한 비공식 페이지입니다. " +
