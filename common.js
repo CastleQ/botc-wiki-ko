@@ -614,7 +614,14 @@
             window.scrollTo(0, start + (destination - start) * eased);
             if (progress < 1) {
                 window.requestAnimationFrame(step);
-            } else if (window.WIKI_HASH) {
+                return;
+            }
+            // 도착한 자리를 깜빡 강조(style.css .is-arrived, 0.8초) — 다시 넣을 수 있게 끝나면 뗀다
+            target.classList.add("is-arrived");
+            setTimeout(function () {
+                target.classList.remove("is-arrived");
+            }, 800);
+            if (window.WIKI_HASH) {
                 // 페이지를 다 읽기 전에 되돌리면 브라우저가 그 #으로 다시 건너뛰므로 다 굴러간 뒤에
                 window.history.replaceState(null, "", window.location.pathname + window.location.search + window.WIKI_HASH);
                 window.WIKI_HASH = "";
