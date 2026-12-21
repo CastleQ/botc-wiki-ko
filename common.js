@@ -607,7 +607,8 @@
         function step(now) {
             began = began || now;
             var progress = Math.min(1, (now - began) / 450);
-            var eased = 1 - Math.pow(1 - progress, 3);
+            // 이즈 인아웃(천천히 출발 → 빠르게 → 천천히 멈춤)
+            var eased = progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
             // 그림·글꼴이 늦게 들어와 자리가 바뀌어도 맞도록 목적지를 매번 다시 잰다
             var destination = target.getBoundingClientRect().top + window.scrollY - 10;
             window.scrollTo(0, start + (destination - start) * eased);
