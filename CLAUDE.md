@@ -21,10 +21,22 @@
 - 캐릭터 id에 숫자가 있다(`pippin1`) → 주소·`{c:id}` 정규식은 `[a-z0-9_]`. 데이터·아이콘은 PG+ 쪽(PG+ `tools/wiki/README.md` "홈브류 캐릭터 문서").
 - 새 홈브류 판: `HOMEBREW`에 추가 → `og/edition-<id>.jpg`(대표 아이콘이나 PG+ `guide/img/logo_<id>.webp`를 400×400 양피지색에 `convert`) → `tools/build-og-images.js`·`tools/build-og.js`. 판 소개 글은 PG+ `pages/<id>.json`(`"homebrew"` 칸 → TPI 출처 문구 안 붙음).
 - 남의 홈브류 문서(연감 md 등)는 PG+ 시트 JSON이 정본: 이름·용어·능력은 시트에 맞추고, 다른 캐릭터 이름은 `{c:id}`(대제사장처럼 이름이 겹치면 제외), 예시 사람 이름은 공식 예시 이름 10명(에이미·마리아나·사라·브리아나·미아/더그·압달라·에빈·줄리언·라클런)을 성별 맞춰 쓰고 받침 조사(괄호 뒤 포함)를 고친다.
-- 클라우드 세션에서 `git push origin HEAD:main`은 자동 안전 장치에 막힐 수 있다 → PR을 초안 해제 후 GitHub MCP로 합치기(배포 허가가 있을 때만).
+- 클라우드 세션에서 `git push origin HEAD:main`은 자동 안전 장치에 막힐 수 있다 → 배포 = PR 만들고 `gh api -X POST repos/CastleQ/botc-wiki-ko/pulls/<n>/ccr/ready_for_review` → `gh api -X PUT …/pulls/<n>/merge -f merge_method=squash`(배포 허가가 있을 때만, GitHub MCP 도구는 없음).
+- 작업 가지가 이미 squash로 합쳐졌으면: `git checkout -B <가지> origin/main` → 작업·커밋 → `git fetch origin <가지> && git merge -X ours FETCH_HEAD` → 보통 push(강제 push는 막힘). 그 뒤 `doc.html` 등 틀을 고쳤으면 `build-og.js`를 다시 돌려 "새로 씀 0" 확인.
+- 커밋+push를 한 명령으로 묶었다가 안전 검사에 막히면 커밋도 안 된 것 → 다시 돌린 뒤 `git status`로 커밋됐는지 확인(2026-12-21, 빈 PR 사고).
+
+## 검색 (index.html, 2026-12-21)
+- 섹션별: 캐릭터(이름) / 능력에 나오는 캐릭터 / 징크스 / 용어·규칙(용어집은 용어 하나씩, 다른 문서는 소제목). 두 글자 이상일 때만 이름 밖까지 찾음. 섹션마다 앞 12·6·3개 + "+ N개 더 보기"(가는 줄 가운데 글자).
+- 캐릭터 별칭 `search-alias.json`(id → [영어 이름, 영어 한글 발음, 정발 전 예전 이름…]) — **새 캐릭터는 손으로 추가**. 점소이(muhub)는 영어 이름이 없어 빠짐. 같은 정도로 맞으면 정발 이름이 별칭보다 앞(예전 이름 "곡예사"=기예꾼).
+- 검색 결과 문서 링크는 "← 메인으로"(`.crumbs a`)와 같은 갈색 굵은 글씨. 캐릭터 이름의 선(파랑)·악(빨강) 색은 건드리지 않는다.
+
+## 🔗 링크 복사·#주소 이동 (common.js, 2026-12-21)
+- `addShareLinks()`가 대제목·소제목·용어집 용어·`doc.html`의 `PARA_LINKS` 문서(이야기꾼 조언·참가자 전략) 문단/목록 항목 끝에 🔗를 붙인다(검색 결과·목차·퀴즈 제외). 마우스를 올리면 보이고, 누르면 주소 복사 + 🔗 오른쪽 말풍선(자리가 없으면 왼쪽), 1초 뒤 0.5초에 걸쳐 흐려짐.
+- id: 용어집 `term-<영어>`(`W.termId`), 판 `team-N`, 유형 `group-N`, 없으면 제목 글자(문단은 앞 20글자)로 만든다 → 번역 글자가 바뀌면 그 링크는 끊긴다.
+- #주소로 들어오면 맨 위에서 열린 뒤 0.8초 가파른 이즈 인아웃(5제곱)으로 굴러감(`glideTo`). 메인처럼 제목이 처음부터 있는 페이지는 `<head>`에서 #을 떼어 `window.WIKI_HASH`에 두고 **굴러간 뒤에** 되돌린다(페이지를 다 읽기 전에 되돌리면 브라우저가 다시 순간이동).
 
 ## 로컬 확인
-- 페이지가 `/pocket-grimoire/…` 절대 경로를 읽으므로 `<dir>/botc-wiki-ko`에 저장소를 링크하고 `python3 -m http.server`로 띄운 뒤, Playwright `route`에서 `/pocket-grimoire/**`를 `route.fetch({url: 실제 사이트 주소})` → `fulfill`로 대신 응답(`continue`로 주소만 바꾸면 http→https라 거부됨). Playwright는 전역 설치본: `PW=$(npm root -g)/playwright node t.js` + 스크립트에서 `require(process.env.PW)`.
+- 페이지가 `/pocket-grimoire/…` 절대 경로를 읽으므로 `<dir>/botc-wiki-ko`에 저장소를 링크하고 `python3 -m http.server`로 띄운 뒤, Playwright `route`에서 `/pocket-grimoire/**`를 `route.fetch({url: 실제 사이트 주소})` → `fulfill`로 대신 응답(`continue`로 주소만 바꾸면 http→https라 거부됨). Playwright는 `require('playwright')`로 바로 된다. 서버는 `run_in_background`로 띄우거나 `(cd 폴더 && timeout 120 python3 -m http.server 8765 &)`(시간이 지나면 꺼짐 — 확인 중 `ERR_CONNECTION_REFUSED`면 다시 띄움). 복사 시험은 `ctx.grantPermissions(["clipboard-read","clipboard-write"])`.
 
 ## 이야기꾼 퀴즈 (quiz.html)
 - 번역 원고·원본 데이터·만드는 스크립트는 `CastleQ/BOTC-project-note`의 `tools/quiz-ko/`(비공개). 번역 수정: `ko/<퀴즈>.json` 고친 뒤 `node build.js` → `quiz/data.json`.
