@@ -312,3 +312,14 @@ a.role, span.role { font-weight: bold; text-decoration: none; }
     font-family: sans-serif; font-size: 14px; line-height: 1.5;
 }
 .hint:hover .hint__pop, .hint:focus .hint__pop { display: block; }
+
+/* 🔗 공유 링크 (대제목·소제목·용어집 용어 끝, common.js): 마우스를 올릴 때만 보이고, 손가락 화면에서는 늘 흐리게 */
+.share-link { position: relative; border: 0; font-family: "Noto Sans KR", sans-serif; font-size: 13px; color: var(--wiki-maroon); background: none; padding: 0 2px; margin-left: 6px; cursor: pointer; opacity: 0; transition: opacity 0.15s; vertical-align: middle; line-height: 1; }
+:hover > .share-link, .share-link:focus-visible, .share-link[data-copied] { opacity: 1; }
+@media (hover: none) { .share-link { opacity: 0.45; } }
+.share-link[data-copied]::after, .share-link[data-copied]::before { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; transition: opacity 0.5s; }
+.share-link[data-copied]::after { content: attr(data-copied); left: calc(100% + 7px); padding: 2px 8px; white-space: nowrap; font-size: 12px; font-weight: normal; color: #fff; background: var(--wiki-maroon); border-radius: 4px; }
+.share-link[data-copied]::before { content: ""; left: calc(100% + 1px); border: 6px solid transparent; border-right-color: var(--wiki-maroon); border-left-width: 0; }
+.share-link.is-left::after { left: auto; right: calc(100% + 7px); }
+.share-link.is-left::before { left: auto; right: calc(100% + 1px); border-right-width: 0; border-left-width: 6px; border-right-color: transparent; border-left-color: var(--wiki-maroon); }
+.share-link.is-fading::after, .share-link.is-fading::before { opacity: 0; }

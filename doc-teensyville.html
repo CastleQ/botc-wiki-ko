@@ -72,16 +72,6 @@
 .example::after { right: -31px; }
 #toc .toclevel-2 { margin-left: 1.2em; }
 #toc .toclevel-3 { margin-left: 2.4em; }
-/* 용어집 공유 링크 🔗 (노션처럼 마우스를 올릴 때만, 손가락 화면에서는 늘 흐리게) */
-.term-link { position: relative; border: 0; font-family: inherit; color: var(--wiki-maroon); background: none; padding: 0 2px; margin-left: 4px; font-size: 13px; cursor: pointer; opacity: 0; transition: opacity 0.15s; vertical-align: baseline; }
-.doc p:hover > .term-link, .term-link:focus-visible, .term-link[data-copied] { opacity: 1; }
-@media (hover: none) { .term-link { opacity: 0.45; } }
-.term-link[data-copied]::after, .term-link[data-copied]::before { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; transition: opacity 0.5s; }
-.term-link[data-copied]::after { content: attr(data-copied); left: calc(100% + 7px); padding: 2px 8px; white-space: nowrap; font-size: 12px; color: #fff; background: var(--wiki-maroon); border-radius: 4px; }
-.term-link[data-copied]::before { content: ""; left: calc(100% + 1px); border: 6px solid transparent; border-right-color: var(--wiki-maroon); border-left-width: 0; }
-.term-link.is-left::after { left: auto; right: calc(100% + 7px); }
-.term-link.is-left::before { left: auto; right: calc(100% + 1px); border-right-width: 0; border-left-width: 6px; border-right-color: transparent; border-left-color: var(--wiki-maroon); }
-.term-link.is-fading::after, .term-link.is-fading::before { opacity: 0; }
 </style>
 </head>
 <body>
@@ -175,45 +165,10 @@
                 var term = /^[^(]+\(([^)]+)\):/.exec(p.textContent);
                 if (term && p.firstChild && p.firstChild.nodeName === "B") {
                     p.id = W.termId(term[1]);
-                    // 문장 끝 🔗: 마우스를 올리면 보이고, 누르면 이 용어로 바로 가는 주소를 복사
-                    p.insertAdjacentHTML("beforeend", "<button type=\"button\" class=\"term-link\" title=\"이 용어 링크 복사\" aria-label=\"이 용어 링크 복사\">🔗</button>");
                 }
-            });
-            page.addEventListener("click", function (event) {
-                var button = event.target.closest(".term-link");
-                if (!button) {
-                    return;
-                }
-                var url = window.location.href.split("#")[0] + "#" + button.parentNode.id;
-                // 🔗 오른쪽 말풍선: 1초 보여 준 뒤 0.5초에 걸쳐 흐려지고 사라짐
-                function show(text) {
-                    button.setAttribute("data-copied", text);
-                    button.classList.remove("is-fading");
-                    // 오른쪽에 자리가 없으면(좁은 화면, 줄 끝까지 찬 문장) 왼쪽에 띄움
-                    button.classList.toggle("is-left", button.getBoundingClientRect().right + 80 > document.documentElement.clientWidth);
-                    setTimeout(function () {
-                        button.classList.add("is-fading");
-                    }, 1000);
-                    setTimeout(function () {
-                        button.removeAttribute("data-copied");
-                        button.classList.remove("is-fading");
-                    }, 1500);
-                }
-                navigator.clipboard.writeText(url).then(function () {
-                    show("복사됨");
-                }, function () {
-                    show("복사 실패");
-                });
             });
         }
 
-        // 주소에 #제목이 있으면 그 자리로 (본문을 나중에 그리므로 직접 옮긴다)
-        if (window.location.hash) {
-            var target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
-            if (target) {
-                target.scrollIntoView();
-            }
-        }
     }
 
     if (!doc) {
