@@ -37,6 +37,16 @@
 }
 .search-result { margin: 0.5em 0; font-size: 14px; color: #6d5a4f; }
 [hidden] { display: none !important; }
+/* 검색 결과 섹션 */
+.sr h2 small { font-size: 0.7em; color: #6d5a4f; font-weight: 400; }
+.sr-list { padding-left: 1.2em; line-height: 1.6; }
+.sr-list li { margin: 0.35em 0; }
+.sr-list small { color: #6d5a4f; }
+.sr mark { background: #ffe27a; color: inherit; padding: 0 1px; }
+.sr--folded[data-limit="3"] li:nth-child(n+4),
+.sr--folded[data-limit="6"] li:nth-child(n+7),
+.sr--folded[data-limit="12"] li:nth-child(n+13) { display: none; }
+.sr-more { font: inherit; font-size: 14px; margin: 0.2em 0 0.6em; padding: 4px 14px; border: 1px solid var(--wiki-border); border-radius: 6px; background: rgba(255, 255, 255, 0.7); cursor: pointer; }
 /* 공식 위키 로고 (PG+ guide/img/logo.png — 위키 원본과 같은 파일) */
 .main-logo { display: block; width: 160px; height: auto; margin: 0.4em 0 0; }
 /* 넓은 화면: 위키 Main Page — 로고·검색은 왼쪽 메뉴에 있으므로 본문에서 숨기고,
@@ -108,9 +118,112 @@
     document.getElementById("types-special").innerHTML = W.TYPES.slice(4).map(typeTile).join("");
     document.getElementById("credit").outerHTML = W.CREDIT;
 
-    // 검색: 띄어쓰기를 무시하고 이름에 글자가 들어 있으면 보여 준다. 검색 중에는 판·유형 타일을 숨긴다.
+    // 검색: 띄어쓰기·대소문자·기호를 무시한다. 결과는 섹션(캐릭터 / 능력 / 징크스 / 용어·규칙)으로 나누고,
+    // 섹션마다 앞 몇 개만 보여 준 뒤 [더보기]로 펼친다. 두 글자 이상일 때만 이름 밖(능력·징크스·문서)까지 찾는다.
+    // 캐릭터 이름은 정발 이름 + 영어 이름 + 영어 이름 한글 발음(search-alias.json)으로 찾는다.
+    var alias = {};
+    var extra = null;   // { roles, jinxes, docs: [[키, 문서]] } — 처음 찾을 때 받는다
+    var extraLoading = false;
+    var byId = {};
+
+    function norm(text) {
+        return String(text).toLowerCase().replace(/[\s'’\-.·"!]/g, "");
+    }
+    // 번역문 표기를 걷어 낸 보통 글
+    function plain(text) {
+        return String(text)
+            .replace(/\{c:([a-z0-9_]+)\}/g, function (all, id) { return byId[id] ? byId[id].name : id; })
+            .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
+            .replace(/\*\*|__/g, "");
+    }
+    // 띄어쓰기를 무시하고 찾은 자리를 원문 위치로 돌려 앞뒤 일부와 함께 형광펜을 칠한다.
+    function snippet(text, query) {
+        var map = [];
+        var squashed = "";
+        for (var i = 0; i < text.length; i += 1) {
+            var n = norm(text[i]);
+            if (n) {
+                squashed += n;
+                map.push(i);
+            }
+        }
+        var at = squashed.indexOf(query);
+        if (at === -1) {
+            return esc(text.length > 80 ? text.slice(0, 80) + "…" : text);
+        }
+        var start = map[at];
+        var end = map[at + query.length - 1] + 1;
+        var from = Math.max(0, start - 30);
+        var to = Math.min(text.length, end + 50);
+        return (from > 0 ? "…" : "") + esc(text.slice(from, start)) + "<mark>" + esc(text.slice(start, end)) + "</mark>" +
+            esc(text.slice(end, to)) + (to < text.length ? "…" : "");
+    }
+    function has(text, query) {
+        return norm(text).indexOf(query) !== -1;
+    }
+    // 0 = 똑같음, 1 = 그 글자로 시작, 2 = 들어 있음, -1 = 없음
+    function nameRank(entry, query) {
+        var names = [entry.name].concat(alias[entry.id] || []);
+        var best = -1;
+        names.forEach(function (name) {
+            var n = norm(name);
+            var rank = n === query ? 0 : n.indexOf(query) === 0 ? 1 : n.indexOf(query) !== -1 ? 2 : -1;
+            if (rank !== -1 && (best === -1 || rank < best)) {
+                best = rank;
+            }
+        });
+        return best;
+    }
+    function strings(block) {
+        if (typeof block === "string") {
+            return [block];
+        }
+        var list = [];
+        Object.keys(block).forEach(function (key) {
+            [].concat(block[key]).forEach(function (part) {
+                list = list.concat(strings(part));
+            });
+        });
+        return list;
+    }
+    function roleLink(id) {
+        var entry = byId[id];
+        return entry ? "<a class=\"role role--" + W.side(entry.team) + "\" href=\"" + W.pageUrl(id) + "\">" + esc(entry.name) + "</a>" : esc(id);
+    }
+
+    // 섹션 하나: 앞 limit개(3·6·12)만 보이고 나머지는 [더보기 +N]으로 펼침 (숨김은 style의 .sr--folded)
+    function section(title, items, limit, asGrid) {
+        if (!items.length) {
+            return "";
+        }
+        var rest = items.length - limit;
+        var body = asGrid ? W.grid(items) : "<ul class=\"sr-list\">" + items.join("") + "</ul>";
+        return "<section class=\"sr" + (rest > 0 ? " sr--folded" : "") + "\" data-limit=\"" + limit + "\"><h2>" + esc(title) + " <small>" + items.length + "</small></h2>" + body +
+            (rest > 0 ? "<button type=\"button\" class=\"sr-more\">더보기 +" + rest + "</button>" : "") + "</section>";
+    }
+
+    function loadExtra() {
+        if (extra || extraLoading) {
+            return;
+        }
+        extraLoading = true;
+        var keys = Object.keys(W.DOCS);
+        Promise.all([
+            W.getJSON("guide/data/roles.json"),
+            W.getJSON("guide/data/jinxes.json").catch(function () { return {}; }),
+            Promise.all(keys.map(function (key) {
+                return W.getJSON("guide/data/pages/" + key + ".json").catch(function () { return null; });
+            }))
+        ]).then(function (data) {
+            extra = { roles: data[0], jinxes: data[1], docs: keys.map(function (key, i) { return [key, data[2][i]]; }) };
+            filter();
+        }).catch(function () {
+            extraLoading = false;
+        });
+    }
+
     function filter() {
-        var query = search.value.replace(/\s/g, "");
+        var query = norm(search.value);
         results.hidden = !query;
         sections.hidden = !!query;
         if (!query) {
@@ -121,12 +234,115 @@
             resultGrid.innerHTML = "";
             return;
         }
-        var found = catalog.filter(function (entry) {
-            return entry.name.replace(/\s/g, "").indexOf(query) !== -1;
+        var named = catalog.map(function (entry, order) {
+            return { entry: entry, rank: nameRank(entry, query), order: order };
+        }).filter(function (hit) {
+            return hit.rank !== -1;
+        }).sort(function (a, b) {
+            return a.rank - b.rank || a.order - b.order;
+        }).map(function (hit) {
+            return hit.entry;
         });
-        searchResult.textContent = found.length ? "찾은 캐릭터 " + found.length + "개" : "찾는 캐릭터가 없습니다.";
-        resultGrid.innerHTML = W.grid(found);
+        var html = section("캐릭터", named, 12, true);
+        var total = named.length;
+
+        if (query.length >= 2) {
+            if (!extra) {
+                loadExtra();
+                html += "<p class=\"search-result\">능력·징크스·용어를 불러오는 중…</p>";
+            } else {
+                var namedIds = {};
+                named.forEach(function (entry) { namedIds[entry.id] = true; });
+                var byAbility = catalog.filter(function (entry) {
+                    var role = extra.roles[entry.id];
+                    return !namedIds[entry.id] && role && role.ability && has(role.ability, query);
+                });
+
+                var pairs = {};
+                var jinxItems = [];
+                Object.keys(extra.jinxes).forEach(function (a) {
+                    extra.jinxes[a].forEach(function (jinx) {
+                        var key = [a, jinx.with].sort().join("+");
+                        var hitName = byId[a] && byId[jinx.with] && (nameRank(byId[a], query) !== -1 || nameRank(byId[jinx.with], query) !== -1);
+                        if (pairs[key] || !(hitName || has(jinx.reason, query))) {
+                            return;
+                        }
+                        pairs[key] = true;
+                        jinxItems.push("<li>" + roleLink(a) + " + " + roleLink(jinx.with) + " — " + snippet(plain(jinx.reason), query) + "</li>");
+                    });
+                });
+
+                // 용어집은 용어 하나하나, 다른 문서는 소제목 하나가 결과 한 줄. 제목에서 찾은 것이 먼저.
+                var docHits = [];
+                extra.docs.forEach(function (pair) {
+                    var key = pair[0];
+                    var data = pair[1];
+                    if (!data) {
+                        return;
+                    }
+                    var docTitle = W.DOCS[key].title;
+                    var heads = [];   // 단계별 지금 제목 (같은 소제목이 여러 번 나오는 변경 이력 구분용)
+                    data.sections.forEach(function (sec) {
+                        if (sec.level > 0) {
+                            heads = heads.slice(0, sec.level - 1);
+                            heads[sec.level - 1] = plain(sec.title);
+                        }
+                        if (key === "glossary") {
+                            sec.blocks.forEach(function (block) {
+                                var term = /^\*\*(.+?)\s*\(([^)]+)\):\*\*\s*/.exec(block.p || "");
+                                if (!term || !has(plain(block.p), query)) {
+                                    return;
+                                }
+                                var inTitle = has(term[1] + term[2], query);
+                                docHits.push({
+                                    score: inTitle ? 0 : 2,
+                                    html: "<li><a href=\"doc-glossary.html#" + W.termId(term[2]) + "\"><b>" + esc(plain(term[1])) + "</b></a> <small>" + esc(docTitle) + "</small> — " +
+                                        snippet(plain(block.p.slice(term[0].length)), query) + "</li>"
+                                });
+                            });
+                            return;
+                        }
+                        var title = sec.title ? plain(sec.title) : "";
+                        var text = "";
+                        sec.blocks.some(function (block) {
+                            return strings(block).some(function (part) {
+                                if (has(plain(part), query)) {
+                                    text = plain(part);
+                                    return true;
+                                }
+                                return false;
+                            });
+                        });
+                        var inTitle = title && has(title, query);
+                        if (!inTitle && !text) {
+                            return;
+                        }
+                        docHits.push({
+                            score: inTitle ? 1 : 3,
+                            html: "<li><a href=\"doc-" + key + ".html" + (sec.level > 0 ? "#" + esc(sec.key) : "") + "\"><b>" + esc(docTitle) + (heads.length && sec.level > 0 ? " › " + esc(heads.filter(Boolean).join(" › ")) : "") + "</b></a>" +
+                                (text ? " — " + snippet(text, query) : "") + "</li>"
+                        });
+                    });
+                });
+                docHits.sort(function (a, b) { return a.score - b.score; });
+
+                html += section("능력에 나오는 캐릭터", byAbility, 6, true) +
+                    section("징크스", jinxItems, 3, false) +
+                    section("용어·규칙", docHits.map(function (hit) { return hit.html; }), 3, false);
+                total += byAbility.length + jinxItems.length + docHits.length;
+            }
+        }
+        searchResult.textContent = total || !extra && query.length >= 2 ? "" : "찾는 결과가 없습니다.";
+        resultGrid.innerHTML = html;
     }
+
+    resultGrid.addEventListener("click", function (event) {
+        var button = event.target.closest(".sr-more");
+        if (button) {
+            button.parentNode.classList.remove("sr--folded");
+            button.remove();
+        }
+    });
 
     // 본문 검색창(휴대폰)과 왼쪽 메뉴 검색창(PC)을 같은 검색으로 묶는다. 다른 페이지 메뉴에서 찾으면 ./?q=… 로 온다.
     var sideSearch = document.getElementById("side-search");
@@ -149,9 +365,14 @@
         });
     }
 
-    W.getJSON("guide/data/catalog.json")
+    Promise.all([
+        W.getJSON("guide/data/catalog.json"),
+        fetch("search-alias.json").then(function (response) { return response.json(); }).catch(function () { return {}; })
+    ])
         .then(function (data) {
-            catalog = Array.isArray(data) ? data : [];
+            catalog = Array.isArray(data[0]) ? data[0] : [];
+            alias = data[1];
+            byId = W.indexById(catalog);
             filter();
         })
         .catch(function () {

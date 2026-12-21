@@ -160,6 +160,14 @@
             ")를 제작사 TPI의 Community Created Content 정책에 의거하여 한국어로 번역한 비공식 번역입니다. " +
             "<a href=\"https://wiki.bloodontheclocktower.com/" + esc(encodeURIComponent(data.source.page)) + "\" target=\"_blank\" rel=\"noopener\">원문(영어) 보기</a></div>";
         page.innerHTML = html;
+        if (key === "glossary") {
+            Array.prototype.forEach.call(page.querySelectorAll(".doc p"), function (p) {
+                var term = /^[^(]+\(([^)]+)\):/.exec(p.textContent);
+                if (term && p.firstChild && p.firstChild.nodeName === "B") {
+                    p.id = W.termId(term[1]);
+                }
+            });
+        }
 
         // 주소에 #제목이 있으면 그 자리로 (본문을 나중에 그리므로 직접 옮긴다)
         if (window.location.hash) {

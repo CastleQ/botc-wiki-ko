@@ -338,6 +338,11 @@
             });
     }
 
+    // 용어집 용어 자리 id: "**중독 (Poisoned):**"의 영어 → term-poisoned (메인 검색 결과가 이 자리로 바로 간다)
+    function termId(english) {
+        return "term-" + String(english).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    }
+
     function indexById(catalog) {
         var byId = {};
         catalog.forEach(function (entry) {
@@ -405,6 +410,7 @@
         sectionsHtml: sectionsHtml,
         richText: richText,
         indexById: indexById,
+        termId: termId,
         editionSections: editionSections,
         typeSections: typeSections,
         experimentalSections: experimentalSections,
