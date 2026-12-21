@@ -323,3 +323,17 @@ a.role, span.role { font-weight: bold; text-decoration: none; }
 .share-link.is-left::after { left: auto; right: calc(100% + 7px); }
 .share-link.is-left::before { left: auto; right: calc(100% + 1px); border-right-width: 0; border-left-width: 6px; border-right-color: transparent; border-left-color: var(--wiki-maroon); }
 .share-link.is-fading::after, .share-link.is-fading::before { opacity: 0; }
+
+/* #주소로 굴러가 도착한 자리 깜빡 강조 (common.js glideTo): 왼쪽 갈색 막대 + 옅은 띠 + 글자 금빛 번짐.
+   0.3초 나타남 → 0.2초 머묾 → 0.3초 사라짐 */
+.is-arrived { position: relative; animation: arrived-glow 0.8s ease-in-out; }
+.is-arrived::before { content: ""; position: absolute; left: -14px; right: 0; top: 0; bottom: 0; pointer-events: none;
+    border-left: 4px solid var(--wiki-maroon); border-radius: 2px;
+    background: linear-gradient(90deg, rgba(92, 31, 34, 0.10), rgba(92, 31, 34, 0) 75%);
+    opacity: 0; animation: arrived-band 0.8s ease-in-out; }
+li.is-arrived::before { left: -32px; }
+@keyframes arrived-band { 0% { opacity: 0; } 37.5%, 62.5% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes arrived-glow {
+    0%, 100% { text-shadow: none; }
+    37.5%, 62.5% { text-shadow: 0 0 8px rgba(214, 160, 40, 0.45), 0 0 2px rgba(214, 160, 40, 0.3); }
+}
