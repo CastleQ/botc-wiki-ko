@@ -543,6 +543,112 @@
         });
     }).observe(document.body, { childList: true, subtree: true });
 
+    // ── 🔗 공유 링크: 대제목·소제목·용어집 용어 끝. 마우스를 올리면 보이고, 누르면 그 자리로 바로 가는 주소를 복사 ──
+    // 대제목은 페이지 주소, 소제목·용어는 #id 붙은 주소. id 없는 소제목은 제목 글자로 만든다(예: #주민).
+    var SHARE_TARGETS = ".page h1.title, .page h2, .page h3, .page h4, .doc p[id^='term-']";
+    function makeId(element) {
+        var base = element.textContent.trim().replace(/[\s#?%]+/g, "-").slice(0, 40) || "section";
+        var id = base;
+        for (var n = 2; document.getElementById(id); n += 1) {
+            id = base + "-" + n;
+        }
+        return id;
+    }
+    function addShareLinks() {
+        Array.prototype.forEach.call(document.querySelectorAll(SHARE_TARGETS), function (element) {
+            // 검색 결과·"번역 준비 중"·퀴즈 화면은 빼고, 이미 붙인 곳은 건너뜀
+            if (element.querySelector(".share-link") || element.closest(".sr, .notfound, .page--quiz")) {
+                return;
+            }
+            if (element.nodeName !== "H1" && !element.id) {
+                element.id = makeId(element);
+            }
+            element.insertAdjacentHTML("beforeend", "<button type=\"button\" class=\"share-link\" title=\"이 자리 링크 복사\" aria-label=\"이 자리 링크 복사\">🔗</button>");
+        });
+    }
+    document.addEventListener("click", function (event) {
+        var button = event.target.closest(".share-link");
+        if (!button) {
+            return;
+        }
+        var owner = button.parentNode;
+        var url = window.location.href.split("#")[0] + (owner.nodeName === "H1" ? "" : "#" + encodeURIComponent(owner.id));
+        // 🔗 오른쪽 말풍선(오른쪽에 자리가 없으면 왼쪽): 1초 보여 준 뒤 0.5초에 걸쳐 흐려지고 사라짐
+        function show(text) {
+            button.setAttribute("data-copied", text);
+            button.classList.remove("is-fading");
+            button.classList.toggle("is-left", button.getBoundingClientRect().right + 80 > document.documentElement.clientWidth);
+            setTimeout(function () {
+                button.classList.add("is-fading");
+            }, 1000);
+            setTimeout(function () {
+                button.removeAttribute("data-copied");
+                button.classList.remove("is-fading");
+            }, 1500);
+        }
+        navigator.clipboard.writeText(url).then(function () {
+            show("복사됨");
+        }, function () {
+            show("복사 실패");
+        });
+    });
+
+    // ── #주소로 들어오면: 보통 페이지처럼 맨 위에서 열린 뒤, 곧바로 그 제목까지 빠르게 굴러 내려감 ──
+    // 본문은 데이터를 받은 뒤 그려지므로 그 제목이 생길 때까지 기다린다. 퀴즈(#/…)는 자체 주소라 제외.
+    // 메인처럼 제목이 처음부터 있는 페이지는 <head>에서 #을 떼어 window.WIKI_HASH에 맡겨 둔다(브라우저가 먼저 건너뛰지 않게) → 굴러간 뒤 주소에 되돌림
+    var startHash = window.WIKI_HASH || window.location.hash;
+    var pendingHash = startHash.length > 1 && startHash.charAt(1) !== "/" ? decodeURIComponent(startHash.slice(1)) : "";
+    if (pendingHash && "scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "manual";
+    }
+    function glideTo(target) {
+        var start = window.scrollY;
+        var began = null;
+        function step(now) {
+            began = began || now;
+            var progress = Math.min(1, (now - began) / 450);
+            // 이즈 인아웃(천천히 출발 → 빠르게 → 천천히 멈춤)
+            var eased = progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+            // 그림·글꼴이 늦게 들어와 자리가 바뀌어도 맞도록 목적지를 매번 다시 잰다
+            var destination = target.getBoundingClientRect().top + window.scrollY - 10;
+            window.scrollTo(0, start + (destination - start) * eased);
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            } else if (window.WIKI_HASH) {
+                // 페이지를 다 읽기 전에 되돌리면 브라우저가 그 #으로 다시 건너뛰므로 다 굴러간 뒤에
+                window.history.replaceState(null, "", window.location.pathname + window.location.search + window.WIKI_HASH);
+                window.WIKI_HASH = "";
+            }
+        }
+        window.requestAnimationFrame(step);
+    }
+    function scrollToPendingHash() {
+        var target = pendingHash && document.getElementById(pendingHash);
+        if (!target) {
+            return;
+        }
+        pendingHash = "";
+        window.scrollTo(0, 0);
+        setTimeout(function () {
+            glideTo(target);
+        }, 150);
+    }
+
+    var shareQueued = false;
+    new MutationObserver(function () {
+        if (shareQueued) {
+            return;
+        }
+        shareQueued = true;
+        window.requestAnimationFrame(function () {
+            shareQueued = false;
+            addShareLinks();
+            scrollToPendingHash();
+        });
+    }).observe(document.body, { childList: true, subtree: true });
+    addShareLinks();
+    scrollToPendingHash();
+
     mountSidebar();
 
 }());
