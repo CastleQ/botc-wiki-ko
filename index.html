@@ -120,7 +120,7 @@
 
     // 검색: 띄어쓰기·대소문자·기호를 무시한다. 결과는 섹션(캐릭터 / 능력 / 징크스 / 용어·규칙)으로 나누고,
     // 섹션마다 앞 몇 개만 보여 준 뒤 [더보기]로 펼친다. 두 글자 이상일 때만 이름 밖(능력·징크스·문서)까지 찾는다.
-    // 캐릭터 이름은 정발 이름 + 영어 이름 + 영어 이름 한글 발음(search-alias.json)으로 찾는다.
+    // 캐릭터 이름은 정발 이름 + search-alias.json(영어 이름, 영어 이름 한글 발음, 정발 전 유저들이 부르던 예전 이름)으로 찾는다.
     var alias = {};
     var extra = null;   // { roles, jinxes, docs: [[키, 문서]] } — 처음 찾을 때 받는다
     var extraLoading = false;
@@ -165,9 +165,13 @@
     function nameRank(entry, query) {
         var names = [entry.name].concat(alias[entry.id] || []);
         var best = -1;
-        names.forEach(function (name) {
+        names.forEach(function (name, i) {
             var n = norm(name);
             var rank = n === query ? 0 : n.indexOf(query) === 0 ? 1 : n.indexOf(query) !== -1 ? 2 : -1;
+            // 같은 정도면 정발 이름이 영어·발음·예전 이름보다 앞
+            if (rank !== -1 && i > 0) {
+                rank += 0.5;
+            }
             if (rank !== -1 && (best === -1 || rank < best)) {
                 best = rank;
             }
