@@ -46,7 +46,12 @@
 .sr--folded[data-limit="3"] li:nth-child(n+4),
 .sr--folded[data-limit="6"] li:nth-child(n+7),
 .sr--folded[data-limit="12"] li:nth-child(n+13) { display: none; }
-.sr-more { font: inherit; font-size: 14px; margin: 0.2em 0 0.6em; padding: 4px 14px; border: 1px solid var(--wiki-border); border-radius: 6px; background: rgba(255, 255, 255, 0.7); cursor: pointer; }
+/* 문서 링크는 "← 메인으로"(.crumbs a)와 같은 모양. 캐릭터 이름(.role)은 선·악 색 그대로 */
+.sr-list a:not(.role) { color: var(--wiki-maroon); text-decoration: none; font-weight: bold; }
+/* 더보기: 가는 줄 가운데 글자 */
+.sr-more { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0.4em 0 0.8em; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 14px; color: #7B5D4E; cursor: pointer; }
+.sr-more::before, .sr-more::after { content: ""; flex: 1; height: 1px; background: rgba(92, 31, 34, 0.25); }
+.sr-more:hover, .sr-more:focus-visible { color: var(--wiki-maroon); }
 /* 공식 위키 로고 (PG+ guide/img/logo.png — 위키 원본과 같은 파일) */
 .main-logo { display: block; width: 160px; height: auto; margin: 0.4em 0 0; }
 /* 넓은 화면: 위키 Main Page — 로고·검색은 왼쪽 메뉴에 있으므로 본문에서 숨기고,
@@ -195,7 +200,7 @@
         return entry ? "<a class=\"role role--" + W.side(entry.team) + "\" href=\"" + W.pageUrl(id) + "\">" + esc(entry.name) + "</a>" : esc(id);
     }
 
-    // 섹션 하나: 앞 limit개(3·6·12)만 보이고 나머지는 [더보기 +N]으로 펼침 (숨김은 style의 .sr--folded)
+    // 섹션 하나: 앞 limit개(3·6·12)만 보이고 나머지는 [▾ N개 더 보기]로 펼침 (숨김은 style의 .sr--folded)
     function section(title, items, limit, asGrid) {
         if (!items.length) {
             return "";
@@ -203,7 +208,7 @@
         var rest = items.length - limit;
         var body = asGrid ? W.grid(items) : "<ul class=\"sr-list\">" + items.join("") + "</ul>";
         return "<section class=\"sr" + (rest > 0 ? " sr--folded" : "") + "\" data-limit=\"" + limit + "\"><h2>" + esc(title) + " <small>" + items.length + "</small></h2>" + body +
-            (rest > 0 ? "<button type=\"button\" class=\"sr-more\">더보기 +" + rest + "</button>" : "") + "</section>";
+            (rest > 0 ? "<button type=\"button\" class=\"sr-more\">▾ " + rest + "개 더 보기</button>" : "") + "</section>";
     }
 
     function loadExtra() {
