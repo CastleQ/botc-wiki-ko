@@ -171,9 +171,15 @@
                 function show(text) {
                     button.textContent = text;
                     button.setAttribute("data-copied", "");
+                    // 1초 보여 준 뒤 0.5초에 걸쳐 흐려지고, 다 사라지면 🔗로 되돌림
+                    setTimeout(function () {
+                        button.style.transition = "opacity 0.5s";
+                        button.style.opacity = "0";
+                    }, 1000);
                     setTimeout(function () {
                         button.textContent = "🔗";
                         button.removeAttribute("data-copied");
+                        button.removeAttribute("style");
                     }, 1500);
                 }
                 navigator.clipboard.writeText(url).then(function () {
