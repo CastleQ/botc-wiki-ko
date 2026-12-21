@@ -543,11 +543,11 @@
         });
     }).observe(document.body, { childList: true, subtree: true });
 
-    // ── 🔗 공유 링크: 대제목·소제목·용어집 용어 끝. 마우스를 올리면 보이고, 누르면 그 자리로 바로 가는 주소를 복사 ──
+    // ── 🔗 공유 링크: 대제목·소제목·용어집 용어·조언/전략 문서 문단 끝. 마우스를 올리면 보이고, 누르면 그 자리로 바로 가는 주소를 복사 ──
     // 대제목은 페이지 주소, 소제목·용어는 #id 붙은 주소. id 없는 소제목은 제목 글자로 만든다(예: #주민).
-    var SHARE_TARGETS = ".page h1.title, .page h2, .page h3, .page h4, .doc p[id^='term-']";
+    var SHARE_TARGETS = ".page h1.title, .page h2, .page h3, .page h4, .doc p[id^='term-'], .doc--paras p, .doc--paras li";
     function makeId(element) {
-        var base = element.textContent.trim().replace(/[\s#?%]+/g, "-").slice(0, 40) || "section";
+        var base = element.textContent.trim().replace(/[\s#?%]+/g, "-").slice(0, /^(P|LI)$/.test(element.nodeName) ? 20 : 40) || "section";
         var id = base;
         for (var n = 2; document.getElementById(id); n += 1) {
             id = base + "-" + n;
@@ -556,8 +556,8 @@
     }
     function addShareLinks() {
         Array.prototype.forEach.call(document.querySelectorAll(SHARE_TARGETS), function (element) {
-            // 검색 결과·"번역 준비 중"·퀴즈 화면은 빼고, 이미 붙인 곳은 건너뜀
-            if (element.querySelector(".share-link") || element.closest(".sr, .notfound, .page--quiz")) {
+            // 검색 결과·"번역 준비 중"·퀴즈 화면·목차는 빼고, 이미 붙인 곳은 건너뜀
+            if (element.querySelector(".share-link") || element.closest(".sr, .notfound, .page--quiz, #toc")) {
                 return;
             }
             if (element.nodeName !== "H1" && !element.id) {

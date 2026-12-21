@@ -88,6 +88,8 @@
     var esc = W.esc;
     var page = document.getElementById("page");
     var key = W.pageKey("doc", "p");
+    // 문단·목록 항목마다 🔗 링크를 붙이는 문서 (common.js의 .doc--paras p, li)
+    var PARA_LINKS = { "storyteller-advice": true, "player-strategy": true };
     var doc = Object.prototype.hasOwnProperty.call(W.DOCS, key) ? W.DOCS[key] : null;
 
     function blockHtml(block, byId) {
@@ -139,7 +141,7 @@
         var tocShown = false;
 
         document.title = doc.title + " — 시계탑에 흐른 피(시계피) wiki 페이지 한글";
-        html += "<h1 class=\"title\">" + esc(doc.title) + "</h1><div class=\"doc wiki-text\">";
+        html += "<h1 class=\"title\">" + esc(doc.title) + "</h1><div class=\"doc wiki-text" + (PARA_LINKS[key] ? " doc--paras" : "") + "\">";
         data.sections.forEach(function (section) {
             // 목차는 위키처럼 첫 제목 바로 앞
             if (section.level > 0 && !tocShown) {
