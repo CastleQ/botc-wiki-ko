@@ -200,7 +200,7 @@
         return entry ? "<a class=\"role role--" + W.side(entry.team) + "\" href=\"" + W.pageUrl(id) + "\">" + esc(entry.name) + "</a>" : esc(id);
     }
 
-    // 섹션 하나: 앞 limit개(3·6·12)만 보이고 나머지는 [▾ N개 더 보기]로 펼침 (숨김은 style의 .sr--folded)
+    // 섹션 하나: 앞 limit개(3·6·12)만 보이고 나머지는 [+ N개 더 보기]로 펼침 (숨김은 style의 .sr--folded)
     function section(title, items, limit, asGrid) {
         if (!items.length) {
             return "";
@@ -208,7 +208,7 @@
         var rest = items.length - limit;
         var body = asGrid ? W.grid(items) : "<ul class=\"sr-list\">" + items.join("") + "</ul>";
         return "<section class=\"sr" + (rest > 0 ? " sr--folded" : "") + "\" data-limit=\"" + limit + "\"><h2>" + esc(title) + " <small>" + items.length + "</small></h2>" + body +
-            (rest > 0 ? "<button type=\"button\" class=\"sr-more\">▾ " + rest + "개 더 보기</button>" : "") + "</section>";
+            (rest > 0 ? "<button type=\"button\" class=\"sr-more\">+ " + rest + "개 더 보기</button>" : "") + "</section>";
     }
 
     function loadExtra() {
