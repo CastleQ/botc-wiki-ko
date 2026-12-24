@@ -32,8 +32,9 @@
 
 ## 🔗 링크 복사·#주소 이동 (common.js, 2026-12-21)
 - `addShareLinks()`가 대제목·소제목·용어집 용어·`doc.html`의 `PARA_LINKS` 문서(이야기꾼 조언·참가자 전략) 문단/목록 항목 끝에 🔗를 붙인다(검색 결과·목차·퀴즈 제외). 마우스를 올리면 보이고, 누르면 주소 복사 + 🔗 오른쪽 말풍선(자리가 없으면 왼쪽), 1초 뒤 0.5초에 걸쳐 흐려짐.
-- id: 용어집 `term-<영어>`(`W.termId`), 판 `team-N`, 유형 `group-N`, 없으면 제목 글자(문단은 앞 20글자)로 만든다 → 번역 글자가 바뀌면 그 링크는 끊긴다.
+- id: 용어집 `term-<영어>`(`W.termId`), 판 `team-N`, 유형 `group-N`, 없으면 제목 글자(문단은 앞 20글자)로 만든다 → 번역 글자가 바뀌면 그 링크는 끊긴다. **이런 글자·순서·파일 이름·id 규칙을 바꾸는 작업은 고치기 전에 CastleQ에게 어떤 링크가 바뀌는지 알리고 물어본다**(2026-12-24).
 - #주소로 들어오면 맨 위에서 열린 뒤 0.8초 가파른 이즈 인아웃(5제곱)으로 굴러감(`glideTo`). 메인처럼 제목이 처음부터 있는 페이지는 `<head>`에서 #을 떼어 `window.WIKI_HASH`에 두고 **굴러간 뒤에** 되돌린다(페이지를 다 읽기 전에 되돌리면 브라우저가 다시 순간이동).
+- 굴러간 뒤 도착한 요소에 `.is-arrived`를 0.8초 붙여 깜빡 강조(왼쪽 갈색 막대+옅은 띠 `::before` + 옅은 금빛 `text-shadow`, 0.3 나타남·0.2 유지·0.3 사라짐, `style.css`).
 
 ## 로컬 확인
 - 페이지가 `/pocket-grimoire/…` 절대 경로를 읽으므로 `<dir>/botc-wiki-ko`에 저장소를 링크하고 `python3 -m http.server`로 띄운 뒤, Playwright `route`에서 `/pocket-grimoire/**`를 `route.fetch({url: 실제 사이트 주소})` → `fulfill`로 대신 응답(`continue`로 주소만 바꾸면 http→https라 거부됨). Playwright는 `require('playwright')`로 바로 된다. 서버는 `run_in_background`로 띄우거나 `(cd 폴더 && timeout 120 python3 -m http.server 8765 &)`(시간이 지나면 꺼짐 — 확인 중 `ERR_CONNECTION_REFUSED`면 다시 띄움). 복사 시험은 `ctx.grantPermissions(["clipboard-read","clipboard-write"])`.
