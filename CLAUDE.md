@@ -6,8 +6,8 @@
 - 사고·복구가 필요하면 같은 저장소의 `복구안내.md`부터 본다(BOTC 저장소 전체 공용, 비공개). 새 사고는 세션 기록 + 그 표에 한 줄.
 
 ## 이름
-- 사이트 이름: `시계탑에 흐른 피(시계피) wiki 페이지 한글` (탭 제목·상단·og:site_name·주석). 바꿀 때 `git grep`으로 전부 + `tools/build-og.js`의 `SITE_NAME`.
-- 링크 미리보기 제목: `{이름} - 시계피 wiki` (`SHORT_NAME`). 미리보기의 사이트 이름(og:site_name·메인 og:title·대표 그림 설명)은 `시계탑에 흐른 피(시계피) WIKI 한글위키`(`OG_SITE_NAME`, `index.html`·`quiz.html`은 직접 적음, CastleQ 2026-12-25) — 탭 제목·상단 글은 위 사이트 이름 그대로.
+- 사이트 이름: `시계탑에 흐른 피(시계피) WIKI 한글위키`(2026-12-25 변경) (탭 제목·상단·og:site_name·주석). 바꿀 때 `git grep`으로 전부 + `tools/build-og.js`의 `SITE_NAME`.
+- 링크 미리보기 제목: `{이름} - 시계피 wiki` (`SHORT_NAME`). 메인만 사이트 이름 그대로(`index.html`에 직접 적음).
 
 ## 링크 미리보기(오픈그래프) 페이지
 - 미리보기 봇은 스크립트를 안 돌리고 `?id=`도 구분 못 함 → 페이지마다 고정 파일: `c/<id>.html`, `edition-<id>.html`, `type-<id>.html`, `doc-<키>.html`. **직접 고치지 말고** 틀(`character.html`·`edition.html`·`type.html`·`doc.html`) 또는 `common.js` 목록을 고친 뒤 `node tools/build-og.js <guide/data 폴더>`.

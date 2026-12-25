@@ -22,9 +22,7 @@ const vm = require("vm");
 const root = path.resolve(__dirname, "..");
 const dataDir = path.resolve(process.argv[2] || path.join(root, "..", "pocket-grimoire", "public", "guide", "data"));
 const SITE = "https://castleq.github.io/botc-wiki-ko/";
-const SITE_NAME = "시계탑에 흐른 피(시계피) wiki 페이지 한글";
-// 링크 미리보기(오픈그래프)에 쓰는 사이트 이름 (CastleQ 2026-12-25)
-const OG_SITE_NAME = "시계탑에 흐른 피(시계피) WIKI 한글위키";
+const SITE_NAME = "시계탑에 흐른 피(시계피) WIKI 한글위키";
 const SHORT_NAME = "시계피 wiki";
 
 const catalog = JSON.parse(fs.readFileSync(path.join(dataDir, "catalog.json"), "utf8"));
