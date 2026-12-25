@@ -19,7 +19,7 @@
     var HOMEBREW = [
         { id: "lotr", name: "반지의 제왕: 반지 원정대", alt: "밀주업자(홈브류) · CastleQ", author: "CastleQ", logo: BASE + "img/official/onering1_0.webp", keywords: ["LOTR", "반지", "톨킨", "판타지"] },
         { id: "fallofrome", name: "로마의 몰락", alt: "밀주업자(홈브류) · Alex S", author: "Alex S", logo: BASE + "guide/img/logo_fallofrome.webp", keywords: ["Fall of Rome", "로마"] },
-        { id: "jeomsoi", name: "점소이! 여기 술 한잔!", alt: "밀주업자(홈브류) · Zonas_Liu", author: "Zonas_Liu", logo: BASE + "guide/img/logo_jeomsoi.webp", keywords: ["무협", "강호", "문파", "중국"] }
+        { id: "jeomsoi", name: "점소이! 여기 술 한잔!", alt: "밀주업자(홈브류) · Zonas_Liu", author: "Zonas_Liu", logo: BASE + "guide/img/logo_jeomsoi.webp", keywords: ["무협", "중국"] }
     ];
     function isHomebrew(editionId) {
         return HOMEBREW.some(function (item) {
