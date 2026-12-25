@@ -21,7 +21,7 @@
 - 캐릭터 id에 숫자가 있다(`pippin1`) → 주소·`{c:id}` 정규식은 `[a-z0-9_]`. 데이터·아이콘은 PG+ 쪽(PG+ `tools/wiki/README.md` "홈브류 캐릭터 문서").
 - 새 홈브류 판: `HOMEBREW`에 추가 → `og/edition-<id>.jpg`(대표 아이콘이나 PG+ `guide/img/logo_<id>.webp`를 400×400 양피지색에 `convert`) → `tools/build-og-images.js`·`tools/build-og.js`. 판 소개 글은 PG+ `pages/<id>.json`(`"homebrew"` 칸 → TPI 출처 문구 안 붙음).
 - 남의 홈브류 문서(연감 md 등)는 PG+ 시트 JSON이 정본: 이름·용어·능력은 시트에 맞추고, 다른 캐릭터 이름은 `{c:id}`(대제사장처럼 이름이 겹치면 제외), 예시 사람 이름은 공식 예시 이름 10명(에이미·마리아나·사라·브리아나·미아/더그·압달라·에빈·줄리언·라클런)을 성별 맞춰 쓰고 받침 조사(괄호 뒤 포함)를 고친다.
-- 클라우드 세션에서 `git push origin HEAD:main`은 자동 안전 장치에 막힐 수 있다 → 배포 = PR 만들고 `gh api -X POST repos/CastleQ/botc-wiki-ko/pulls/<n>/ccr/ready_for_review` → `gh api -X PUT …/pulls/<n>/merge -f merge_method=squash`(배포 허가가 있을 때만, GitHub MCP 도구는 없음).
+- 클라우드 세션에서 `git push origin HEAD:main`은 자동 안전 장치에 막힐 수 있다 → 배포 = PR 만들고 `gh api -X POST repos/CastleQ/botc-wiki-ko/pulls/<n>/ccr/ready_for_review` → `gh api -X PUT …/pulls/<n>/merge -f merge_method=squash`(배포 허가가 있을 때만, GitHub MCP 도구는 없음). push 직후 합치기가 `405 Base branch was modified`로 거절되면 몇 초 뒤 다시 부르면 된다(2026-12-25).
 - 작업 가지가 이미 squash로 합쳐졌으면: `git checkout -B <가지> origin/main` → 작업·커밋 → `git fetch origin <가지> && git merge -X ours FETCH_HEAD` → 보통 push(강제 push는 막힘). 그 뒤 `doc.html` 등 틀을 고쳤으면 `build-og.js`를 다시 돌려 "새로 씀 0" 확인.
 - 커밋+push를 한 명령으로 묶었다가 안전 검사에 막히면 커밋도 안 된 것 → 다시 돌린 뒤 `git status`로 커밋됐는지 확인(2026-12-21, 빈 PR 사고).
 
