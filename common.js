@@ -8,17 +8,18 @@
     var BASE = "/pocket-grimoire/";
 
     // 공식 위키 메인의 "Characters By Edition". 실험 캐릭터는 판 버튼 없이 유형 페이지로만 들어간다.
+    // keywords: 메인 검색에서 판을 찾는 말(PG+ 시나리오 검색 키워드와 같게 맞춘다).
     var EDITIONS = [
-        { id: "tb", name: "점철되는 혼란", alt: "Trouble Brewing", logo: BASE + "guide/img/logo_tb.webp" },
-        { id: "bmr", name: "피로 물든 달", alt: "Bad Moon Rising", logo: BASE + "guide/img/logo_bmr.webp" },
-        { id: "snv", name: "화단에 꽃피운 이단", alt: "Sects & Violets", logo: BASE + "guide/img/logo_snv.webp" }
+        { id: "tb", name: "점철되는 혼란", alt: "Trouble Brewing", logo: BASE + "guide/img/logo_tb.webp", keywords: ["Trouble Brewing", "TB", "트브", "기본판", "트러블", "트러블브루잉"] },
+        { id: "bmr", name: "피로 물든 달", alt: "Bad Moon Rising", logo: BASE + "guide/img/logo_bmr.webp", keywords: ["Bad Moon Rising", "BMR", "배드문", "악한달", "피로물든달"] },
+        { id: "snv", name: "화단에 꽃피운 이단", alt: "Sects & Violets", logo: BASE + "guide/img/logo_snv.webp", keywords: ["Sects and Violets", "SNV", "섹츠", "섹츠앤바이올렛"] }
     ];
     // 홈브류 스크립트(공식 아님). 판 페이지(edition-<id>.html)를 따로 두고, 공식 판·유형 페이지에는 섞지 않는다.
     // 캐릭터 데이터는 PG+ guide/data(roles.json의 homebrew 값 = 이 id). logo는 대표 캐릭터 아이콘.
     var HOMEBREW = [
-        { id: "lotr", name: "반지의 제왕: 반지 원정대", alt: "밀주업자(홈브류) · CastleQ", author: "CastleQ", logo: BASE + "img/official/onering1_0.webp" },
-        { id: "fallofrome", name: "로마의 몰락", alt: "밀주업자(홈브류) · Alex S", author: "Alex S", logo: BASE + "guide/img/logo_fallofrome.webp" },
-        { id: "jeomsoi", name: "점소이! 여기 술 한잔!", alt: "밀주업자(홈브류) · Zonas_Liu", author: "Zonas_Liu", logo: BASE + "guide/img/logo_jeomsoi.webp" }
+        { id: "lotr", name: "반지의 제왕: 반지 원정대", alt: "밀주업자(홈브류) · CastleQ", author: "CastleQ", logo: BASE + "img/official/onering1_0.webp", keywords: ["LOTR", "반지", "톨킨", "판타지"] },
+        { id: "fallofrome", name: "로마의 몰락", alt: "밀주업자(홈브류) · Alex S", author: "Alex S", logo: BASE + "guide/img/logo_fallofrome.webp", keywords: ["Fall of Rome", "로마"] },
+        { id: "jeomsoi", name: "점소이! 여기 술 한잔!", alt: "밀주업자(홈브류) · Zonas_Liu", author: "Zonas_Liu", logo: BASE + "guide/img/logo_jeomsoi.webp", keywords: ["무협", "강호", "문파", "중국"] }
     ];
     function isHomebrew(editionId) {
         return HOMEBREW.some(function (item) {

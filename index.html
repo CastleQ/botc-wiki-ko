@@ -256,8 +256,14 @@ if (location.hash.length > 1) { window.WIKI_HASH = location.hash; history.replac
         }).map(function (hit) {
             return hit.entry;
         });
-        var html = section("캐릭터", named, 12, true);
-        var total = named.length;
+        // 판: 이름·키워드(common.js keywords)에 들어 있으면 판 로고 칸으로 맨 위에
+        var editions = W.EDITIONS.concat(W.HOMEBREW).filter(function (edition) {
+            return [edition.name].concat(edition.keywords || []).some(function (word) { return has(word, query); });
+        });
+        var html = (editions.length ? "<section class=\"sr\"><h2>에디션 <small>" + editions.length + "</small></h2><ul class=\"tiles tiles--editions\">" +
+            editions.map(function (edition) { return tile("edition-" + edition.id + ".html", edition.logo, edition.alt, edition.name); }).join("") + "</ul></section>" : "") +
+            section("캐릭터", named, 12, true);
+        var total = editions.length + named.length;
 
         if (query.length >= 2) {
             if (!extra) {
