@@ -59,7 +59,7 @@ function writePage(page) {
     const url = SITE + page.file;
     const tags = [
         `<meta property="og:type" content="website">`,
-        `<meta property="og:site_name" content="${attr(SITE_NAME)}">`,
+        `<meta property="og:site_name" content="${attr(OG_SITE_NAME)}">`,
         `<meta property="og:title" content="${attr(title)}">`,
         `<meta property="og:description" content="${attr(page.description)}">`,
         `<meta property="og:url" content="${attr(url)}">`,
@@ -103,7 +103,7 @@ const docTemplate = readTemplate("doc.html");
 Object.keys(W.DOCS).forEach((key) => {
     const name = W.DOCS[key].title;
     pages.push({ file: "doc-" + key + ".html", template: docTemplate, name: name,
-        description: "시계탑에 흐른 피 공식 위키 '" + name + "' 문서 한국어 번역", image: "site.jpg", alt: SITE_NAME });
+        description: "시계탑에 흐른 피 공식 위키 '" + name + "' 문서 한국어 번역", image: "site.jpg", alt: OG_SITE_NAME });
 });
 
 fs.mkdirSync(path.join(root, "c"), { recursive: true });
