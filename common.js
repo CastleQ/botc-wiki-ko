@@ -446,8 +446,8 @@
             { title: "유용한 도구", items: [
                 ["포켓그리모어+", "https://castleq.github.io/pocket-grimoire/"],
                 ["커스텀 시트 공식 빌더", "https://script.bloodontheclocktower.com/"],
-                ["타운스퀘어(플레이어용 현황판)", "https://clocktower.online/"],
-                ["캐릭터 icon 생성기", "https://icons.ravenswoodstudio.xyz/"],
+                ["타운스퀘어", "https://clocktower.online/"],
+                ["캐릭터아이콘 생성기", "https://icons.ravenswoodstudio.xyz/"],
                 ["서번트 명제 생성기", "https://castleq.github.io/BOTC-Savant-generator/"],
                 ["기억상실자 능력 생성기", "https://castleq.github.io/BOTC-Amnesiac-Abilities-Generator/"]
             ] },
