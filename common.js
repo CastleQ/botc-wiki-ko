@@ -443,6 +443,14 @@
             { title: "밀주업자(홈브류) 캐릭터", items: HOMEBREW.map(function (item) {
                 return [item.name, "edition-" + item.id + ".html"];
             }) },
+            { title: "유용한 도구", items: [
+                ["포켓그리모어+", "https://castleq.github.io/pocket-grimoire/"],
+                ["커스텀 시트 공식 빌더", "https://script.bloodontheclocktower.com/"],
+                ["타운스퀘어(플레이어용 현황판)", "https://clocktower.online/"],
+                ["캐릭터 icon 생성기", "https://icons.ravenswoodstudio.xyz/"],
+                ["서번트 명제 생성기", "https://castleq.github.io/BOTC-Savant-generator/"],
+                ["기억상실자 능력 생성기", "https://castleq.github.io/BOTC-Amnesiac-Abilities-Generator/"]
+            ] },
             { title: "둘러보기", items: ["recent-changes", "random", ["오역 제보 및 기타문의", "https://open.kakao.com/o/smyEIE4"]] }
         ];
         var here = window.location.pathname.replace(/^.*\//, "") + window.location.search;
