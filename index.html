@@ -309,13 +309,15 @@ if (location.hash.length > 1) { window.WIKI_HASH = location.hash; history.replac
                         if (key === "glossary") {
                             sec.blocks.forEach(function (block) {
                                 var term = /^\*\*(.+?)\s*\(([^)]+)\):\*\*\s*/.exec(block.p || "");
-                                if (!term || !has(plain(block.p), query)) {
+                                // 정발 전 예전 용어(search-alias.json "_terms")로도 찾는다. 예: 광기 → 집착
+                                var oldName = term && ((alias._terms || {})[term[2]] || []).filter(function (old) { return has(old, query); })[0];
+                                if (!term || !(oldName || has(plain(block.p), query))) {
                                     return;
                                 }
-                                var inTitle = has(term[1] + term[2], query);
+                                var inTitle = oldName || has(term[1] + term[2], query);
                                 docHits.push({
                                     score: inTitle ? 0 : 2,
-                                    html: "<li><a href=\"doc-glossary.html#" + W.termId(term[2]) + "\"><b>" + esc(plain(term[1])) + "</b></a> <small>" + esc(docTitle) + "</small> — " +
+                                    html: "<li><a href=\"doc-glossary.html#" + W.termId(term[2]) + "\"><b>" + esc(plain(term[1])) + "</b></a> <small>" + (oldName ? "예전 용어 " + esc(oldName) + " · " : "") + esc(docTitle) + "</small> — " +
                                         snippet(plain(block.p.slice(term[0].length)), query) + "</li>"
                                 });
                             });
