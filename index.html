@@ -317,7 +317,7 @@ if (location.hash.length > 1) { window.WIKI_HASH = location.hash; history.replac
                                 var inTitle = oldName || has(term[1] + term[2], query);
                                 docHits.push({
                                     score: inTitle ? 0 : 2,
-                                    html: "<li><a href=\"doc-glossary.html#" + W.termId(term[2]) + "\"><b>" + esc(plain(term[1])) + "</b></a> <small>" + esc(docTitle) + "</small> — " +
+                                    html: "<li><a href=\"doc-glossary.html#" + W.termId(term[2]) + "\"><b>" + esc(plain(term[1])) + "</b></a> <small>" + (oldName ? "예전 용어 " + esc(oldName) + " · " : "") + esc(docTitle) + "</small> — " +
                                         snippet(plain(block.p.slice(term[0].length)), query) + "</li>"
                                 });
                             });
